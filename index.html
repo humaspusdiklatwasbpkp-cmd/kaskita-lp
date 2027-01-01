@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KasKita — Aplikasi Keuangan Keluarga 100% Offline</title>
+  <meta name="description" content="Catat uang masuk dan keluar keluarga dengan mudah, offline, tanpa iklan, lengkap dengan grafik laporan dan export Excel." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       KasKita — OrderHero Standalone HTML (Tactile Claymorphism Style)
+       ===================================================================== */
+    :root {
+      --cream-50: #FFFBF5;
+      --cream-100: #FAF3E8;
+      --cream-200: #F2E7D5;
+      --cream-300: #E7D8C1;
+
+      --cocoa-900: #3E2F26;
+      --cocoa-700: #5C483C;
+      --cocoa-500: #8A7566;
+
+      --sage-100: #E2ECE5;
+      --sage-200: #CFE0D5;
+      --sage-400: #8EB39E;
+      --sage-500: #6D9880;
+      --sage-600: #527B64;
+
+      --peach-100: #FDE8DC;
+      --peach-200: #FBD6C2;
+      --peach-400: #EF9670;
+      --peach-500: #E37A50;
+      --peach-600: #C8603A;
+
+      --butter-100: #FDF2CF;
+      --butter-200: #FBE5A4;
+      --butter-400: #E9B443;
+
+      --sky-100: #DFECF3;
+      --sky-400: #74A3BE;
+
+      --shadow-clay:
+        0 18px 34px -12px rgba(92, 72, 60, 0.15),
+        0 6px 12px -4px rgba(92, 72, 60, 0.08),
+        inset 0 4px 6px rgba(255, 255, 255, 0.8),
+        inset 0 -6px 10px rgba(138, 117, 102, 0.13);
+
+      --shadow-clay-soft:
+        0 12px 24px -10px rgba(92, 72, 60, 0.13),
+        inset 0 3px 5px rgba(255, 255, 255, 0.8),
+        inset 0 -4px 8px rgba(138, 117, 102, 0.12);
+
+      --shadow-clay-inset:
+        inset 0 4px 10px rgba(92, 72, 60, 0.12),
+        inset 0 -2px 4px rgba(255, 255, 255, 0.65);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background-color: var(--cream-100);
+      color: var(--cocoa-900);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Matte polymer clay grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Soft ambient clay blobs */
+    .kk-blobs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .kk-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(65px);
+      opacity: 0.45;
+    }
+    .kk-blob-1 { width: 380px; height: 380px; background: var(--peach-200); top: -120px; right: -100px; }
+    .kk-blob-2 { width: 360px; height: 360px; background: var(--sage-200); top: 42%; left: -140px; }
+    .kk-blob-3 { width: 380px; height: 380px; background: var(--butter-200); bottom: 6%; right: -120px; }
+
+    .kk-container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Clay surface variants */
+    .clay-card {
+      background: var(--cream-50);
+      border-radius: 30px;
+      box-shadow: var(--shadow-clay);
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .clay-sage {
+      background: linear-gradient(145deg, #98BFAA 0%, #6D9880 100%);
+      color: #FFFBF5;
+      border-radius: 30px;
+      box-shadow:
+        0 18px 32px -12px rgba(82, 123, 100, 0.36),
+        inset 0 4px 7px rgba(255, 255, 255, 0.38),
+        inset 0 -6px 12px rgba(53, 86, 67, 0.28);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .clay-peach {
+      background: linear-gradient(145deg, #F6B292 0%, #E37A50 100%);
+      color: #FFFBF5;
+      border-radius: 30px;
+      box-shadow:
+        0 16px 30px -12px rgba(200, 96, 58, 0.36),
+        inset 0 4px 6px rgba(255, 255, 255, 0.42),
+        inset 0 -6px 10px rgba(145, 58, 28, 0.28);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .clay-butter {
+      background: linear-gradient(145deg, #FCE092 0%, #E9B443 100%);
+      color: var(--cocoa-900);
+      border-radius: 26px;
+      box-shadow:
+        0 14px 26px -10px rgba(212, 154, 40, 0.3),
+        inset 0 4px 6px rgba(255, 255, 255, 0.55),
+        inset 0 -5px 10px rgba(164, 114, 18, 0.2);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+    }
+
+    /* Clay pill badge */
+    .clay-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: var(--cream-200);
+      color: var(--cocoa-700);
+      box-shadow:
+        0 6px 14px -8px rgba(92, 72, 60, 0.2),
+        inset 0 2px 3px rgba(255, 255, 255, 0.8),
+        inset 0 -2px 4px rgba(138, 117, 102, 0.14);
+    }
+    .clay-pill.sage {
+      background: var(--sage-100);
+      color: var(--sage-600);
+    }
+    .clay-pill.peach {
+      background: var(--peach-100);
+      color: var(--peach-600);
+    }
+
+    /* Tactile Clay Buttons */
+    .clay-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1.02rem;
+      padding: 15px 30px;
+      border-radius: 22px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+    }
+    .clay-btn:hover { transform: translateY(-3px) scale(1.015); }
+    .clay-btn:active { transform: translateY(2px) scale(0.98); }
+
+    .clay-btn-primary {
+      background: linear-gradient(145deg, #F39F7B 0%, #E37A50 100%);
+      color: #FFFBF5;
+      box-shadow:
+        0 14px 26px -8px rgba(200, 96, 58, 0.45),
+        inset 0 3px 5px rgba(255, 255, 255, 0.45),
+        inset 0 -5px 8px rgba(145, 58, 28, 0.32);
+    }
+
+    .clay-btn-secondary {
+      background: var(--cream-50);
+      color: var(--cocoa-900);
+      box-shadow: var(--shadow-clay-soft);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+    }
+
+    /* Section spacing & typography */
+    .kk-section { padding: 54px 0; }
+    .kk-head {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 36px;
+    }
+    .kk-head h2 {
+      font-size: clamp(1.7rem, 3.6vw, 2.35rem);
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin: 14px 0 10px;
+    }
+    .kk-head p {
+      margin: 0;
+      color: var(--cocoa-700);
+      font-size: 1.03rem;
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       1. OPENING: Profile Foto Suami-Istri + Follower Counter + Logo KasKita
+       ===================================================================== */
+    .kk-hero {
+      padding: 28px 0 46px;
+      text-align: center;
+    }
+
+    .kk-logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .kk-logo {
+      width: 148px;
+      height: auto;
+      display: block;
+      mix-blend-mode: multiply;
+      filter: drop-shadow(0 10px 16px rgba(92, 72, 60, 0.14));
+    }
+
+    .profile-stage {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 26px 26px 30px;
+      border-radius: 38px;
+    }
+
+    .couple-frame {
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      box-shadow:
+        0 18px 34px -14px rgba(92, 72, 60, 0.28),
+        inset 0 0 0 4px rgba(255, 255, 255, 0.7);
+      margin-bottom: 22px;
+      background: var(--cream-200);
+    }
+    .couple-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+    }
+
+    .counter-total-box {
+      background: linear-gradient(145deg, #F6B292 0%, #E37A50 100%);
+      color: #FFFBF5;
+      border-radius: 26px;
+      padding: 16px 22px;
+      margin-bottom: 14px;
+      box-shadow:
+        0 14px 26px -10px rgba(200, 96, 58, 0.36),
+        inset 0 3px 6px rgba(255, 255, 255, 0.42),
+        inset 0 -5px 10px rgba(145, 58, 28, 0.25);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .counter-total-box .counter-total-num {
+      font-size: clamp(1.8rem, 4.4vw, 2.55rem);
+      font-weight: 900;
+      color: #FFFBF5;
+      letter-spacing: -0.025em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .counter-total-label {
+      font-size: 0.92rem;
+      font-weight: 800;
+      opacity: 0.96;
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    .counter-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .counter-box {
+      background: var(--cream-100);
+      border-radius: 20px;
+      padding: 12px 10px;
+      box-shadow: var(--shadow-clay-inset);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .counter-platform {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--cocoa-500);
+    }
+    .plat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .counter-num {
+      font-size: clamp(1.1rem, 2.4vw, 1.38rem);
+      font-weight: 900;
+      color: var(--cocoa-900);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .counter-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--cocoa-500);
+    }
+
+    .kk-hero h1 {
+      font-size: clamp(1.75rem, 3.8vw, 2.65rem);
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      margin: 14px 0 12px;
+    }
+    .kk-hero h1 .hl { color: var(--peach-500); }
+
+    .kk-hero-desc {
+      max-width: 580px;
+      margin: 0 auto 24px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--cocoa-700);
+    }
+
+    .kk-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* =====================================================================
+       2. MASALAH KEUANGAN KELUARGA & EFEKNYA
+       ===================================================================== */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .problem-card {
+      padding: 24px 20px;
+      text-align: center;
+    }
+    .problem-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.55rem;
+      box-shadow:
+        0 8px 16px -6px rgba(92, 72, 60, 0.16),
+        inset 0 2px 4px rgba(255, 255, 255, 0.8),
+        inset 0 -3px 5px rgba(138, 117, 102, 0.12);
+    }
+    .problem-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      line-height: 1.3;
+    }
+    .problem-card p {
+      margin: 0;
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: var(--cocoa-700);
+    }
+
+    /* Efeknya Panel */
+    .impact-panel {
+      padding: 28px 26px;
+      border-radius: 32px;
+    }
+    .impact-title {
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 900;
+      margin: 0 0 18px;
+    }
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .impact-item {
+      background: rgba(255, 251, 245, 0.2);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 22px;
+      padding: 16px 14px;
+      text-align: center;
+      backdrop-filter: blur(4px);
+    }
+    .impact-item .emoji { font-size: 1.45rem; display: block; margin-bottom: 6px; }
+    .impact-item strong { display: block; font-size: 0.98rem; line-height: 1.3; }
+
+    /* =====================================================================
+       3. MANFAAT APLIKASI KASKITA (3D Clay Icons + Checklist)
+       ===================================================================== */
+    .benefit-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .benefit-card {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      padding: 20px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .benefit-card:hover { transform: translateY(-4px); }
+
+    .clay-tile-img {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #FAF5EB;
+      box-shadow:
+        0 10px 20px -8px rgba(92, 72, 60, 0.16),
+        inset 0 2px 4px rgba(255, 255, 255, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+    }
+    .clay-tile-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.26);
+      display: block;
+    }
+
+    .benefit-card h3 {
+      margin: 0 0 5px;
+      font-size: 1.12rem;
+      font-weight: 900;
+    }
+    .benefit-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--cocoa-700);
+    }
+
+    /* Extra pill checklist covering EVERY requested benefit */
+    .benefit-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 11px;
+      margin-bottom: 26px;
+    }
+    .b-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--cream-50);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--cocoa-900);
+      box-shadow: var(--shadow-clay-soft);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+    }
+    .b-pill .ck {
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      background: var(--sage-500);
+      color: #FFFBF5;
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+
+    /* Outcome banner */
+    .outcome-banner {
+      padding: 26px 28px;
+      text-align: center;
+    }
+    .outcome-banner h3 {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.8vw, 1.55rem);
+      font-weight: 900;
+      line-height: 1.3;
+    }
+    .outcome-banner p {
+      margin: 6px 0 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      opacity: 0.94;
+    }
+
+    /* =====================================================================
+       4. PHONE MOCKUP DENGAN EFEK SLIDE (Real KasKita Screenshots)
+       ===================================================================== */
+    .slider-stage {
+      padding: 36px 24px 32px;
+      text-align: center;
+    }
+
+    .slider-layout {
+      display: grid;
+      grid-template-columns: auto 310px auto;
+      gap: 22px;
+      align-items: center;
+      justify-content: center;
+      margin: 10px auto 20px;
+    }
+
+    .slide-arrow {
+      width: 50px;
+      height: 50px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: var(--cream-50);
+      color: var(--cocoa-900);
+      font-size: 1.35rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-clay-soft);
+      transition: transform 0.15s ease;
+    }
+    .slide-arrow:hover { transform: scale(1.08); }
+    .slide-arrow:active { transform: scale(0.94); }
+
+    .phone-frame {
+      width: 310px;
+      padding: 14px;
+      border-radius: 44px;
+      background: linear-gradient(155deg, #FFFBF5 0%, #ECDEC8 100%);
+      box-shadow:
+        0 28px 50px -18px rgba(92, 72, 60, 0.28),
+        0 8px 16px -6px rgba(92, 72, 60, 0.12),
+        inset 0 4px 8px rgba(255, 255, 255, 0.92),
+        inset 0 -8px 14px rgba(138, 117, 102, 0.22);
+      border: 2.5px solid rgba(255, 255, 255, 0.92);
+      position: relative;
+      margin: 0 auto;
+    }
+
+    .phone-viewport {
+      border-radius: 32px;
+      overflow: hidden;
+      background: var(--cream-100);
+      box-shadow: inset 0 2px 6px rgba(92, 72, 60, 0.12);
+      touch-action: pan-y;
+      position: relative;
+    }
+
+    .phone-track {
+      display: flex;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .phone-slide {
+      min-width: 100%;
+      user-select: none;
+    }
+    .phone-slide img {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+    }
+
+    .slide-caption-box {
+      max-width: 440px;
+      margin: 0 auto 16px;
+      min-height: 54px;
+    }
+    .slide-caption-title {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--cocoa-900);
+    }
+    .slide-caption-desc {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--cocoa-500);
+      margin-top: 2px;
+    }
+
+    .slide-dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .slide-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: none;
+      background: var(--cream-300);
+      cursor: pointer;
+      padding: 0;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .slide-dot.active {
+      width: 30px;
+      background: var(--peach-500);
+    }
+
+    .slide-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .slide-tab {
+      border: none;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--cream-100);
+      color: var(--cocoa-700);
+      cursor: pointer;
+      box-shadow: var(--shadow-clay-inset);
+      transition: all 0.16s ease;
+    }
+    .slide-tab.active {
+      background: var(--sage-500);
+      color: #FFFBF5;
+      box-shadow:
+        0 6px 14px -6px rgba(82, 123, 100, 0.42),
+        inset 0 2px 3px rgba(255, 255, 255, 0.4);
+    }
+
+    /* =====================================================================
+       5. CTA CHECKOUT ORDERHERO
+       ===================================================================== */
+    .cta-card {
+      padding: 36px 28px;
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .cta-card h2 {
+      font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+      font-weight: 900;
+      margin: 12px 0 8px;
+      line-height: 1.2;
+    }
+    .cta-card p {
+      margin: 0 0 22px;
+      color: var(--cocoa-700);
+      font-weight: 600;
+    }
+    .price-row {
+      display: inline-block;
+      background: var(--cream-100);
+      border-radius: 26px;
+      padding: 18px 34px;
+      box-shadow: var(--shadow-clay-inset);
+      margin-bottom: 22px;
+    }
+    .price-old {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--cocoa-500);
+      text-decoration: line-through;
+    }
+    .price-now {
+      font-size: 2.35rem;
+      font-weight: 900;
+      color: var(--cocoa-900);
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+    .price-tag {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--sage-600);
+      margin-top: 2px;
+    }
+
+    .cta-note {
+      margin-top: 12px !important;
+      font-size: 0.82rem !important;
+      color: var(--cocoa-500) !important;
+    }
+
+    /* Footer */
+    .kk-footer {
+      text-align: center;
+      padding: 28px 0 44px;
+      color: var(--cocoa-500);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .kk-footer img {
+      width: 96px;
+      height: auto;
+      mix-blend-mode: multiply;
+      margin-bottom: 8px;
+    }
+
+    /* Responsive */
+    @media (max-width: 780px) {
+      .problem-grid,
+      .impact-grid,
+      .benefit-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .counter-strip {
+        gap: 8px;
+      }
+      .counter-box {
+        padding: 12px 6px;
+      }
+
+      .slider-layout {
+        grid-template-columns: 1fr;
+      }
+      .slide-arrow {
+        display: none;
+      }
+      .phone-frame {
+        width: min(300px, 100%);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .profile-stage { padding: 18px 16px 24px; }
+      .couple-frame { aspect-ratio: 4 / 3; }
+      .benefit-card { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="kk-blobs" aria-hidden="true">
+    <div class="kk-blob kk-blob-1"></div>
+    <div class="kk-blob kk-blob-2"></div>
+    <div class="kk-blob kk-blob-3"></div>
+  </div>
+
+  <!-- ===================================================================
+       1. OPENING — Foto Profil Suami-Istri + Follower Counter + Logo
+       =================================================================== -->
+  <header class="kk-hero">
+    <div class="kk-container">
+      <div class="kk-logo-wrap">
+        <img src="assets/logo-kaskita.png" alt="Logo KasKita" class="kk-logo" />
+      </div>
+
+      <div class="clay-card profile-stage">
+        <div class="couple-frame">
+          <img src="assets/couple.jpg" alt="Foto profil kami berdua" />
+        </div>
+
+        <!-- Total & rincian follower dengan efek counter number -->
+        <div id="follower-counters">
+          <div class="counter-total-box">
+            <div class="counter-total-num counter-num" data-target="1222993" data-suffix="+">0</div>
+            <div class="counter-total-label">Total Follower<br />di Semua Platform</div>
+          </div>
+
+          <div class="counter-strip">
+            <div class="counter-box">
+              <div class="counter-platform"><span class="plat-dot" style="background:#E1306C;"></span>Instagram</div>
+              <div class="counter-num" data-target="430102" data-suffix="">0</div>
+            </div>
+            <div class="counter-box">
+              <div class="counter-platform"><span class="plat-dot" style="background:#2B2623;"></span>TikTok</div>
+              <div class="counter-num" data-target="609820" data-suffix="">0</div>
+            </div>
+            <div class="counter-box">
+              <div class="counter-platform"><span class="plat-dot" style="background:#1877F2;"></span>Facebook</div>
+              <div class="counter-num" data-target="100223" data-suffix="">0</div>
+            </div>
+            <div class="counter-box">
+              <div class="counter-platform"><span class="plat-dot" style="background:#3E2F26;"></span>Threads</div>
+              <div class="counter-num" data-target="56811" data-suffix="">0</div>
+            </div>
+            <div class="counter-box">
+              <div class="counter-platform"><span class="plat-dot" style="background:#E9B443;"></span>SnackVideo</div>
+              <div class="counter-num" data-target="21004" data-suffix="">0</div>
+            </div>
+            <div class="counter-box">
+              <div class="counter-platform"><span class="plat-dot" style="background:#E3493B;"></span>YouTube</div>
+              <div class="counter-num" data-target="5033" data-suffix="">0</div>
+            </div>
+          </div>
+        </div>
+
+        <span class="clay-pill sage">Cerita &amp; Solusi Keuangan Keluarga</span>
+        <h1>Kenalin <span class="hl">KasKita</span> — biar uang rumah tangga nggak lagi jadi sumber cekcok.</h1>
+        <p class="kk-hero-desc">
+          Aplikasi pencatatan keuangan keluarga yang kami pakai sendiri: simpel, 100% offline, tanpa iklan, dan bisa langsung dipakai suami-istri hari ini juga.
+        </p>
+
+        <div class="kk-hero-actions">
+          <a href="#checkout" class="clay-btn clay-btn-primary" data-orderhero-cta>Ambil KasKita Sekarang →</a>
+          <a href="#mockup" class="clay-btn clay-btn-secondary">Lihat Tampilan Aplikasi</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =================================================================
+         2. MASALAH KEUANGAN KELUARGA & EFEKNYA
+         ================================================================= -->
+    <section class="kk-section" id="masalah">
+      <div class="kk-container">
+        <div class="kk-head">
+          <span class="clay-pill peach">Sering Terjadi di Rumah Tangga</span>
+          <h2>Pernah ngalamin masalah keuangan keluarga kayak gini?</h2>
+          <p>Masalahnya sering bukan karena penghasilan kurang, tapi karena uang yang masuk dan keluar tidak pernah tercatat rapi.</p>
+        </div>
+
+        <div class="problem-grid">
+          <article class="clay-card problem-card">
+            <div class="problem-icon" style="background: var(--peach-100);">📋</div>
+            <h3>Tidak Punya Rencana Keuangan</h3>
+            <p>Bingung mau atur alokasi belanja, tabungan, atau dana darurat karena <strong>catatan keuangan tidak ada</strong>.</p>
+          </article>
+
+          <article class="clay-card problem-card">
+            <div class="problem-icon" style="background: var(--butter-100);">🗣️</div>
+            <h3>Sering Cekcok Soal Uang</h3>
+            <p>Muncul salah paham antara suami dan istri karena <strong>kurang transparan</strong> tentang keuangan keluarga.</p>
+          </article>
+
+          <article class="clay-card problem-card">
+            <div class="problem-icon" style="background: var(--sky-100);">💸</div>
+            <h3>Boros Tanpa Sadar</h3>
+            <p>Gaji terasa cepat habis entah ke mana karena banyak <strong>pengeluaran kecil yang tidak tercatat</strong>.</p>
+          </article>
+        </div>
+
+        <!-- Efeknya -->
+        <div class="clay-peach impact-panel">
+          <h3 class="impact-title">Kalau dibiarkan, ini efeknya untuk keluarga:</h3>
+          <div class="impact-grid">
+            <div class="impact-item">
+              <span class="emoji">🧭</span>
+              <strong>Keluarga tidak punya visi misi keuangan</strong>
+            </div>
+            <div class="impact-item">
+              <span class="emoji">🎲</span>
+              <strong>Perhitungan tidak berdasarkan data</strong>
+            </div>
+            <div class="impact-item">
+              <span class="emoji">⛓️</span>
+              <strong>Rawan terjebak hutang</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         3. MANFAAT APLIKASI KASKITA
+         ================================================================= -->
+    <section class="kk-section" id="manfaat">
+      <div class="kk-container">
+        <div class="kk-head">
+          <span class="clay-pill sage">Solusi Praktis untuk Keluarga</span>
+          <h2>Ini alasan kenapa kami bikin KasKita</h2>
+          <p>Didesain supaya langsung mudah dipelajari siapa saja di rumah — tanpa fitur yang bikin pusing.</p>
+        </div>
+
+        <div class="benefit-cards">
+          <article class="clay-card benefit-card">
+            <div class="clay-tile-img">
+              <img src="assets/icon-offline.jpg" alt="Ikon clay bisa offline tanpa iklan" />
+            </div>
+            <div>
+              <h3>Bisa Offline &amp; Tanpa Iklan</h3>
+              <p>Jalan lancar tanpa kuota internet, data tersimpan privat di HP kamu sendiri, dan bersih tanpa iklan mengganggu.</p>
+            </div>
+          </article>
+
+          <article class="clay-card benefit-card">
+            <div class="clay-tile-img">
+              <img src="assets/icon-wallets.jpg" alt="Ikon clay catat mudah dan custom" />
+            </div>
+            <div>
+              <h3>Catat Cepat &amp; Bisa Custom</h3>
+              <p>Tidak ribet — langsung catat setiap pengeluaran &amp; pemasukan. Nama aplikasi, kategori, dompet, dan anggota bisa disesuaikan kebutuhan.</p>
+            </div>
+          </article>
+
+          <article class="clay-card benefit-card">
+            <div class="clay-tile-img">
+              <img src="assets/icon-analytics.jpg" alt="Ikon clay grafik laporan dan export Excel" />
+            </div>
+            <div>
+              <h3>Grafik Laporan &amp; Export Excel</h3>
+              <p>Lihat komposisi pengeluaran dan rincian per kategori lewat grafik yang jelas, plus bisa di-export jadi file Excel (CSV) kapan saja.</p>
+            </div>
+          </article>
+
+          <article class="clay-card benefit-card">
+            <div class="clay-tile-img">
+              <img src="assets/icon-family.jpg" alt="Ikon clay mudah dipelajari keluarga" />
+            </div>
+            <div>
+              <h3>Tampilan Mudah Dipelajari</h3>
+              <p>Hangat, bersih, dan ramah di mata. Suami maupun istri bisa langsung paham dan mulai pakai dalam hitungan menit.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="benefit-pills" aria-label="Ringkasan fitur KasKita">
+          <span class="b-pill"><span class="ck">✓</span> Bisa Offline</span>
+          <span class="b-pill"><span class="ck">✓</span> Tanpa Iklan</span>
+          <span class="b-pill"><span class="ck">✓</span> Bisa Custom Sesuai Kebutuhan</span>
+          <span class="b-pill"><span class="ck">✓</span> Tampilan Mudah Dipelajari</span>
+          <span class="b-pill"><span class="ck">✓</span> Catat Masuk &amp; Keluar Nggak Ribet</span>
+          <span class="b-pill"><span class="ck">✓</span> Ada Grafik Laporan</span>
+          <span class="b-pill"><span class="ck">✓</span> Bisa Export ke Excel (CSV)</span>
+        </div>
+
+        <div class="clay-sage outcome-banner">
+          <h3>Keuangan keluarga jadi tertata dan mudah mengambil keputusan.</h3>
+          <p>Semua angka jelas, transparan, dan berdasarkan data nyata setiap bulan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         4. PHONE MOCKUP DENGAN EFEK SLIDE (Screenshot Asli KasKita)
+         ================================================================= -->
+    <section class="kk-section" id="mockup">
+      <div class="kk-container">
+        <div class="kk-head">
+          <span class="clay-pill">Intip Tampilan Asli</span>
+          <h2>Geser layar untuk lihat isi aplikasi KasKita</h2>
+          <p>Tampilan lembut, bersih, dan langsung siap dipakai di Android maupun iPhone.</p>
+        </div>
+
+        <div class="clay-card slider-stage" id="phone-slider">
+          <div class="slider-layout">
+            <button type="button" class="slide-arrow" id="slide-prev" aria-label="Slide sebelumnya">‹</button>
+
+            <div class="phone-frame">
+              <div class="phone-viewport" id="phone-viewport">
+                <div class="phone-track" id="phone-track">
+                  <div class="phone-slide">
+                    <img src="assets/ss-beranda.jpg" alt="Tampilan Beranda KasKita" />
+                  </div>
+                  <div class="phone-slide">
+                    <img src="assets/ss-riwayat.jpg" alt="Tampilan Riwayat Transaksi KasKita" />
+                  </div>
+                  <div class="phone-slide">
+                    <img src="assets/ss-dompet.jpg" alt="Tampilan Sumber Dana / Dompet KasKita" />
+                  </div>
+                  <div class="phone-slide">
+                    <img src="assets/ss-grafik.jpg" alt="Tampilan Grafik Laporan KasKita" />
+                  </div>
+                  <div class="phone-slide">
+                    <img src="assets/ss-atur.jpg" alt="Tampilan Backup dan Export Excel KasKita" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="slide-arrow" id="slide-next" aria-label="Slide berikutnya">›</button>
+          </div>
+
+          <div class="slide-caption-box">
+            <div class="slide-caption-title" id="slide-title">Beranda Ringkas</div>
+            <div class="slide-caption-desc" id="slide-desc">Pantau Total Saldo, Pemasukan, Pengeluaran, dan Sisa Bersih dalam sekali lihat.</div>
+          </div>
+
+          <div class="slide-dots" id="slide-dots" role="tablist" aria-label="Pilih slide"></div>
+
+          <div class="slide-tabs" id="slide-tabs">
+            <button type="button" class="slide-tab active" data-index="0">Beranda</button>
+            <button type="button" class="slide-tab" data-index="1">Riwayat</button>
+            <button type="button" class="slide-tab" data-index="2">Dompet</button>
+            <button type="button" class="slide-tab" data-index="3">Grafik</button>
+            <button type="button" class="slide-tab" data-index="4">Backup &amp; Excel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         5. CTA CHECKOUT ORDERHERO
+         ================================================================= -->
+    <section class="kk-section" id="checkout">
+      <div class="kk-container">
+        <div class="clay-card cta-card">
+          <span class="clay-pill peach">Sekali Bayar • Tanpa Langganan</span>
+          <h2>Mulai tata keuangan keluarga hari ini bareng KasKita</h2>
+          <p>Dapatkan akses aplikasi KasKita + panduan pasang lengkap untuk Android &amp; iPhone.</p>
+
+          <div class="price-row">
+            <div class="price-old">Rp99.000</div>
+            <div class="price-now">Rp49.000</div>
+            <div class="price-tag">Bebas iklan • Bisa offline selamanya</div>
+          </div>
+
+          <div>
+            <a href="#checkout" class="clay-btn clay-btn-primary" data-orderhero-cta>
+              Pesan KasKita Sekarang →
+            </a>
+          </div>
+          <p class="cta-note">*(Tinggal ganti harga dan link checkout OrderHero di dalam file HTML)</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="kk-footer">
+    <div class="kk-container">
+      <img src="assets/logo-kaskita.png" alt="KasKita" />
+      <div>KasKita — Keuangan keluarga tertata, hangat, dan mudah mengambil keputusan.</div>
+    </div>
+  </footer>
+
+  <script>
+    // =====================================================================
+    // KONFIGURASI CEPAT: Ganti dengan link produk OrderHero aslimu
+    // =====================================================================
+    const ORDERHERO_CHECKOUT_URL = '#checkout';
+
+    const SLIDES = [
+      {
+        title: 'Beranda Ringkas',
+        desc: 'Pantau Total Saldo, Pemasukan, Pengeluaran, dan Sisa Bersih dalam sekali lihat.',
+      },
+      {
+        title: 'Riwayat Transaksi Lengkap',
+        desc: 'Cari catatan cepat berdasarkan bulan, jenis transaksi, atau sumber dana.',
+      },
+      {
+        title: 'Sumber Dana & Dompet Terpisah',
+        desc: 'Pisahkan uang tunai rumah, rekening bank, e-wallet, dan tabungan keluarga.',
+      },
+      {
+        title: 'Grafik Laporan Otomatis',
+        desc: 'Lihat komposisi pengeluaran, rincian per kategori, dan berdasarkan pencatat.',
+      },
+      {
+        title: 'Custom, Backup JSON & Export Excel',
+        desc: 'Atur kategori sesuka hati, simpan backup aman, dan export ke Excel (CSV).',
+      },
+    ];
+
+    // 1. Pasang link OrderHero
+    document.querySelectorAll('[data-orderhero-cta]').forEach((btn) => {
+      if (ORDERHERO_CHECKOUT_URL && ORDERHERO_CHECKOUT_URL !== '#checkout') {
+        btn.setAttribute('href', ORDERHERO_CHECKOUT_URL);
+        btn.setAttribute('target', '_blank');
+        btn.setAttribute('rel', 'noopener noreferrer');
+      }
+    });
+
+    // 2. Animated Counter Number (Follower & Stats)
+    function formatIDNumber(n) {
+      return n.toLocaleString('id-ID');
+    }
+
+    function animateCounter(el) {
+      if (el.dataset.done) return;
+      el.dataset.done = '1';
+      const target = Number(el.dataset.target || 0);
+      const suffix = el.dataset.suffix || '';
+      if (target === 0) {
+        el.textContent = '0' + suffix;
+        return;
+      }
+      const duration = 1400;
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(target * eased);
+        el.textContent = formatIDNumber(current) + suffix;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    const counterSection = document.getElementById('follower-counters');
+    const counterEls = counterSection.querySelectorAll('.counter-num');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              counterEls.forEach(animateCounter);
+              io.disconnect();
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+      io.observe(counterSection);
+    } else {
+      counterEls.forEach(animateCounter);
+    }
+
+    // 3. Phone Mockup Slider (Auto-slide + Dots + Tabs + Swipe)
+    const track = document.getElementById('phone-track');
+    const viewport = document.getElementById('phone-viewport');
+    const titleEl = document.getElementById('slide-title');
+    const descEl = document.getElementById('slide-desc');
+    const dotsWrap = document.getElementById('slide-dots');
+    const tabs = document.querySelectorAll('.slide-tab');
+    const sliderBox = document.getElementById('phone-slider');
+
+    let current = 0;
+    let timer = null;
+
+    // Build dots
+    SLIDES.forEach((_, idx) => {
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'slide-dot' + (idx === 0 ? ' active' : '');
+      d.setAttribute('aria-label', 'Slide ' + (idx + 1));
+      d.addEventListener('click', () => {
+        goTo(idx);
+        restartAuto();
+      });
+      dotsWrap.appendChild(d);
+    });
+
+    const dots = dotsWrap.querySelectorAll('.slide-dot');
+
+    function goTo(idx) {
+      current = (idx + SLIDES.length) % SLIDES.length;
+      track.style.transform = 'translateX(-' + current * 100 + '%)';
+      titleEl.textContent = SLIDES[current].title;
+      descEl.textContent = SLIDES[current].desc;
+      dots.forEach((d, i) => d.classList.toggle('active', i === current));
+      tabs.forEach((t, i) => t.classList.toggle('active', i === current));
+    }
+
+    function startAuto() {
+      stopAuto();
+      timer = setInterval(() => goTo(current + 1), 3600);
+    }
+    function stopAuto() {
+      if (timer) clearInterval(timer);
+    }
+    function restartAuto() {
+      stopAuto();
+      startAuto();
+    }
+
+    document.getElementById('slide-prev').addEventListener('click', () => {
+      goTo(current - 1);
+      restartAuto();
+    });
+    document.getElementById('slide-next').addEventListener('click', () => {
+      goTo(current + 1);
+      restartAuto();
+    });
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        goTo(Number(tab.dataset.index));
+        restartAuto();
+      });
+    });
+
+    // Pause on hover
+    sliderBox.addEventListener('mouseenter', stopAuto);
+    sliderBox.addEventListener('mouseleave', startAuto);
+
+    // Touch swipe support for mobile
+    let startX = 0;
+    viewport.addEventListener('touchstart', (e) => {
+      startX = e.touches[0].clientX;
+      stopAuto();
+    }, { passive: true });
+    viewport.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].clientX - startX;
+      if (Math.abs(diff) > 40) {
+        goTo(diff < 0 ? current + 1 : current - 1);
+      }
+      startAuto();
+    }, { passive: true });
+
+    startAuto();
+  </script>
+</body>
+</html>
